@@ -20,23 +20,23 @@
     "@docusaurus/preset-classic": "^3.10.2",
     "@mdx-js/react": "^3.1.1",
     "@shoelace-style/shoelace": "^2.20.1",
-    "@turf/turf": "^6.5.0",
+    "@turf/turf": "^7.5.1",
     "clsx": "^2.1.1",
     "leaflet": "^1.9.4",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "turf-6": "npm:@turf/turf@^6.5.0",
-    "turf-7": "npm:@turf/turf@^7.1.0",
-    "turf-next": "npm:@turf/turf@^7.1.0"
+    "turf-7": "npm:@turf/turf@^7.5.1",
+    "turf-next": "npm:@turf/turf@^7.5.1"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "^3.10.2",
     "@docusaurus/types": "^3.10.2",
     "documentation": "^14.0.3",
-    "glob": "^14.0.4",
+    "glob": "^15.0.0",
     "load-json-file": "^7.0.1",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.1",
     "yamljs": "^0.3.0"
   },
   "repository": {
@@ -83,7 +83,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.18.0",
+      "version": "12.25.1",
       "onFail": "download"
     }
   }

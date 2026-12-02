@@ -59,6 +59,7 @@ export default [
       "api/dissolve",
       "api/intersect",
       "api/lineOffset",
+      "api/orthogonalize",
       "api/polygonSmooth",
       "api/simplify",
       "api/tesselate",

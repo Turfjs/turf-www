@@ -1,0 +1,115 @@
+---
+title: orthogonalize
+---
+
+import * as turf from "turf-next";
+import ExampleMap from "@site/src/components/ExampleMap";
+import WindowTurfGlobal from "@site/src/components/WindowTurfGlobal";
+import BrowserOnly from "@docusaurus/BrowserOnly";
+
+export function Map0() {
+  "use strict";
+  // No blank lines so MDX parses code block as a single "export" node.
+  // jsdoc example start
+  const polygon = turf.polygon([
+    [
+      [0, 0],
+      [0.001, 0.00005],
+      [0.00095, 0.001],
+      [-0.00005, 0.00095],
+      [0, 0],
+    ],
+  ]);
+  const squared = turf.orthogonalize(polygon);
+  //addToMap
+  const addToMap = [polygon, squared];
+  squared.properties = { stroke: "#F00", "stroke-width": 4 };
+  // jsdoc example end
+  return <ExampleMap addToMap={addToMap} />;
+}
+
+### Description
+
+Squares up a [Polygon](https://tools.ietf.org/html/rfc7946#section-3.1.6) or [MultiPolygon](https://tools.ietf.org/html/rfc7946#section-3.1.7), nudging its vertices so that corners close
+to right angles, 45° diagonals, or flat lines land on them. This is a common cleanup step
+for building footprints traced from imagery.
+
+Based on Lokhat and Touya, "Enhancing building footprints with squaring operations", Journal of
+Spatial Information Science 13 (2016), pages 33 to 60.
+DOI [https://doi.org/10.5311/JOSIS.2016.13.276](https://doi.org/10.5311/JOSIS.2016.13.276)
+PDF [https://hal.science/hal-02147792/document](https://hal.science/hal-02147792/document)
+
+Each kind of corner has its own tolerance. Right angles matter most, so theirs is the widest,
+with a 15° default drawn from cartographic practice. Flat corners get the tightest, so that a
+curved wall drawn as a run of short segments keeps its curve. Diagonals at 45° and 135° are less
+common, so theirs sits in between.
+
+Each ring is squared independently, so holes and adjacent polygons that share a wall can drift
+apart. An edge far shorter than the rest is merged away.
+A ring stays unchanged if squaring would fold it, cross its edges, collapse a wall, push it past
+a pole, or fail to settle. A polygon stays unchanged if squaring would make two of its rings newly
+cross, or move one into or out of another. A [MultiPolygon](https://tools.ietf.org/html/rfc7946#section-3.1.7) stays unchanged if squaring
+would do the same to its parts. Each [Polygon](https://tools.ietf.org/html/rfc7946#section-3.1.6) or [MultiPolygon](https://tools.ietf.org/html/rfc7946#section-3.1.7) in a
+[GeometryCollection](https://tools.ietf.org/html/rfc7946#section-3.1.8) is squared on its own, so members can end up overlapping.
+Running it again on its output can move a ring further, since the first run can bring new corners
+into tolerance.
+
+Longitudes are read as plain numbers, so a ring crossing the antimeridian should run past ±180°
+or be cut into a [MultiPolygon](https://tools.ietf.org/html/rfc7946#section-3.1.7). Each part is squared on its own, so its cut edge can drift
+off ±180°.
+
+Squaring operates in the planar coordinates of an equirectangular projection of a spherical
+Earth, with a separate projection centered on each ring. For rings up to 1 km across at latitudes
+up to 89°, the projection adds at most about 0.3° of error to each squared corner's angle. A ring
+that surrounds a pole is not squared and is returned as it is.
+
+### Parameters
+
+| Name                                     | Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Description                                                                                              |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| geojson                                  | **[FeatureCollection](https://tools.ietf.org/html/rfc7946#section-3.3) &#124; [Feature](https://tools.ietf.org/html/rfc7946#section-3.2)&lt;[Polygon](https://tools.ietf.org/html/rfc7946#section-3.1.6) &#124; [MultiPolygon](https://tools.ietf.org/html/rfc7946#section-3.1.7) &#124; [GeometryCollection](https://tools.ietf.org/html/rfc7946#section-3.1.8)&lt;[Polygon](https://tools.ietf.org/html/rfc7946#section-3.1.6) &#124; [MultiPolygon](https://tools.ietf.org/html/rfc7946#section-3.1.7)&gt;&gt; &#124; [Polygon](https://tools.ietf.org/html/rfc7946#section-3.1.6) &#124; [MultiPolygon](https://tools.ietf.org/html/rfc7946#section-3.1.7) &#124; [GeometryCollection](https://tools.ietf.org/html/rfc7946#section-3.1.8)&lt;[Polygon](https://tools.ietf.org/html/rfc7946#section-3.1.6) &#124; [MultiPolygon](https://tools.ietf.org/html/rfc7946#section-3.1.7)&gt;** | polygons to square up.                                                                                   |
+| options<i>?</i>                          | **[Object](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object)**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Optional parameters _(default &#123;&#125;)_                                                             |
+| options.toleranceDegrees<i>?</i>         | **[number](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number)**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | corners farther than this from 90° aren't pulled toward it, between 0° and 45° _(default 15)_            |
+| options.flatToleranceDegrees<i>?</i>     | **[number](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number)**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | corners farther than this from 180° aren't pulled toward it, between 0° and 90° _(default 5)_            |
+| options.diagonalToleranceDegrees<i>?</i> | **[number](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number)**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | corners farther than this from 45° or 135° aren't pulled toward them, between 0° and 22.5° _(default 8)_ |
+
+### Returns
+
+**[FeatureCollection](https://tools.ietf.org/html/rfc7946#section-3.3) &#124; [Feature](https://tools.ietf.org/html/rfc7946#section-3.2)&lt;[Polygon](https://tools.ietf.org/html/rfc7946#section-3.1.6) &#124; [MultiPolygon](https://tools.ietf.org/html/rfc7946#section-3.1.7) &#124; [GeometryCollection](https://tools.ietf.org/html/rfc7946#section-3.1.8)&lt;[Polygon](https://tools.ietf.org/html/rfc7946#section-3.1.6) &#124; [MultiPolygon](https://tools.ietf.org/html/rfc7946#section-3.1.7)&gt;&gt; &#124; [Polygon](https://tools.ietf.org/html/rfc7946#section-3.1.6) &#124; [MultiPolygon](https://tools.ietf.org/html/rfc7946#section-3.1.7) &#124; [GeometryCollection](https://tools.ietf.org/html/rfc7946#section-3.1.8)&lt;[Polygon](https://tools.ietf.org/html/rfc7946#section-3.1.6) &#124; [MultiPolygon](https://tools.ietf.org/html/rfc7946#section-3.1.7)&gt;** a squared copy of the input
+
+### Examples
+
+```javascript
+const polygon = turf.polygon([
+  [
+    [0, 0],
+    [0.001, 0.00005],
+    [0.00095, 0.001],
+    [-0.00005, 0.00095],
+    [0, 0],
+  ],
+]);
+const squared = turf.orthogonalize(polygon);
+```
+
+<BrowserOnly>{() => <Map0 />}</BrowserOnly>
+
+### Installation
+
+```javascript
+$ npm install @turf/orthogonalize
+
+import { orthogonalize } from "@turf/orthogonalize";
+const result = orthogonalize(...);
+```
+
+```javascript
+$ npm install @turf/turf
+
+import * as turf from "@turf/turf";
+const result = turf.orthogonalize(...);
+```
+
+<!-- Expose turf as global var for experimenting in the browser console -->
+
+<BrowserOnly>{() => <WindowTurfGlobal turf={turf} />}</BrowserOnly>

@@ -43,6 +43,8 @@ git -C turf/ fetch
 git -C turf/ checkout 68915ee
 ```
 
+You should also update the root package.json versions for "@turf/turf" and "turf-*" packages. For example if you are releasing docs for Turf 7.5.1, you would update @turf/turf to 7.5.1 (assuming no v8 has been released yet), and turf-7 and turf-next as well. Don't forget to `pnpm install` after. This step makes sure that the version of the code running on the docs website has the latest updates.
+
 Now that the `turf/` submodule points to 7.1.0 code regenerate the API documentation:
 
 ```bash
