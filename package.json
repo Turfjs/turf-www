@@ -34,9 +34,9 @@
     "@docusaurus/module-type-aliases": "^3.10.2",
     "@docusaurus/types": "^3.10.2",
     "documentation": "^14.0.3",
-    "glob": "^14.0.4",
+    "glob": "^15.0.0",
     "load-json-file": "^7.0.1",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.1",
     "yamljs": "^0.3.0"
   },
   "repository": {
@@ -83,7 +83,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.18.0",
+      "version": "12.25.1",
       "onFail": "download"
     }
   }
